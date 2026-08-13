@@ -1,0 +1,273 @@
+/* ---------------------------------------------------------
+   Token system
+   Void         #05030A  background, deep cosmic black
+   Panel Ink    #120C1E  HUD chrome undertone
+   Ember Gold   #FFB238  primary sigil / portal glow
+   Deep Orange  #FF6A2C  secondary flame accent
+   Time Emerald #35D07F  Eye of Agamotto / rewind tint
+   Parchment    #F5EFE0  primary text, warm off-white
+   Parchment Mute #B9AE96 secondary text
+--------------------------------------------------------- */
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #020103;
+  color: #F5EFE0;
+  font-family: 'Inter', sans-serif;
+  overflow: hidden;
+  height: 100%;
+  width: 100%;
+}
+
+#stage {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  background: #05030A;
+}
+
+#webcam {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1); /* selfie mirror */
+  filter: saturate(0.8) contrast(1.08) brightness(0.85) sepia(0.06);
+}
+
+#fx, #rewind {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+#rewind {
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  filter: saturate(0.7) hue-rotate(58deg) brightness(0.95) contrast(1.1);
+  mix-blend-mode: normal;
+}
+
+#rewind.active { opacity: 1; }
+
+#scan-lines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 178, 56, 0.035) 0px,
+    rgba(255, 178, 56, 0.035) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  mix-blend-mode: overlay;
+}
+
+#vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 40%, rgba(2,1,3,0.8) 100%);
+}
+
+/* ---------------- HUD ---------------- */
+
+#hud-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 22px 28px;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.hud-block { display: flex; flex-direction: column; gap: 6px; }
+.hud-block--right { align-items: flex-end; }
+
+.hud-eyebrow {
+  font-family: 'Cinzel', serif;
+  font-size: 10.5px;
+  letter-spacing: 0.22em;
+  color: #B9AE96;
+  text-transform: uppercase;
+}
+
+.hud-title {
+  font-family: 'Cinzel', serif;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: #F5EFE0;
+  text-shadow: 0 0 18px rgba(255,178,56,0.5);
+  transition: color 0.25s, text-shadow 0.25s;
+}
+
+.hud-title[data-active="cast"]          { color: #FFD98C; text-shadow: 0 0 18px rgba(255,217,140,0.7); }
+.hud-title[data-active="portal-circle"] { color: #FFB238; text-shadow: 0 0 24px rgba(255,178,56,0.85); }
+.hud-title[data-active="portal-palm"]   { color: #FF6A2C; text-shadow: 0 0 24px rgba(255,106,44,0.85); }
+.hud-title[data-active="whip"]          { color: #FF9D3D; text-shadow: 0 0 22px rgba(255,157,61,0.85); }
+.hud-title[data-active="rewind"]        { color: #35D07F; text-shadow: 0 0 28px rgba(53,208,127,0.9); }
+
+.meter {
+  width: 180px;
+  height: 8px;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(185,174,150,0.4);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.meter-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #FF6A2C, #FFB238);
+  transition: width 0.08s linear, background 0.2s;
+}
+
+/* ---------------- Bottom technique legend ---------------- */
+
+#hud-bottom {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 20px 28px 26px;
+  z-index: 5;
+  pointer-events: none;
+}
+
+#technique-list {
+  display: flex;
+  gap: 26px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  flex-wrap: wrap;
+}
+
+#technique-list li {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  opacity: 0.5;
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+#technique-list li.tech-live {
+  opacity: 1;
+  transform: translateY(-2px);
+}
+
+.tech-key {
+  font-family: 'Cinzel', serif;
+  font-size: 11px;
+  color: #FFB238;
+  letter-spacing: 0.1em;
+}
+
+.tech-name {
+  font-family: 'Cinzel', serif;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #F5EFE0;
+}
+
+.tech-hint {
+  font-size: 11px;
+  color: #B9AE96;
+}
+
+/* ---------------- Permission gate ---------------- */
+
+#permission-gate {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 14px;
+  padding: 0 12% 0 8%;
+  max-width: 660px;
+  background: radial-gradient(circle at 22% 50%, rgba(255,178,56,0.14), transparent 60%), #020103;
+}
+
+.gate-eyebrow {
+  font-family: 'Cinzel', serif;
+  font-size: 11.5px;
+  letter-spacing: 0.3em;
+  color: #FFB238;
+  text-transform: uppercase;
+}
+
+#permission-gate h1 {
+  font-family: 'Cinzel', serif;
+  font-size: clamp(28px, 4.6vw, 46px);
+  font-weight: 700;
+  margin: 0;
+  line-height: 1.15;
+}
+
+#permission-gate p {
+  color: #B9AE96;
+  font-size: 14.5px;
+  line-height: 1.6;
+  max-width: 460px;
+  margin: 0;
+}
+
+#start-btn {
+  margin-top: 10px;
+  font-family: 'Cinzel', serif;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #05030A;
+  background: linear-gradient(90deg, #FFB238, #FF6A2C);
+  border: none;
+  padding: 14px 26px;
+  border-radius: 3px;
+  cursor: pointer;
+  box-shadow: 0 0 30px rgba(255,178,56,0.45);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+#start-btn:hover { transform: translateY(-1px); box-shadow: 0 0 40px rgba(255,178,56,0.65); }
+#start-btn:focus-visible { outline: 2px solid #FFB238; outline-offset: 3px; }
+
+#gate-status {
+  font-size: 13px;
+  color: #FF6A2C;
+  min-height: 18px;
+}
+
+/* Screen shake, applied briefly on portal-open / rewind snap */
+.shake { animation: shake-kf 0.3s ease; }
+@keyframes shake-kf {
+  0% { transform: translate(0,0); }
+  20% { transform: translate(-5px, 3px); }
+  40% { transform: translate(4px, -4px); }
+  60% { transform: translate(-3px, 4px); }
+  80% { transform: translate(3px, -2px); }
+  100% { transform: translate(0,0); }
+}
+
+@media (max-width: 640px) {
+  #technique-list { gap: 14px; }
+  #permission-gate { padding: 0 8%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shake { animation: none; }
+}

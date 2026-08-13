@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SANCTUM // Mystic Arts Camera</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div id="stage">
+    <video id="webcam" autoplay playsinline muted></video>
+    <canvas id="fx"></canvas>
+    <canvas id="rewind"></canvas>
+
+    <div id="scan-lines"></div>
+    <div id="vignette"></div>
+
+    <!-- HUD -->
+    <header id="hud-top">
+      <div class="hud-block">
+        <span class="hud-eyebrow">SORCERER STATUS</span>
+        <span id="mode-label" class="hud-title">DORMANT</span>
+      </div>
+      <div class="hud-block hud-block--right">
+        <span class="hud-eyebrow">SIGIL PROGRESS</span>
+        <div class="meter"><div id="meter-fill" class="meter-fill"></div></div>
+      </div>
+    </header>
+
+    <footer id="hud-bottom">
+      <ol id="technique-list">
+        <li data-tech="cast"><span class="tech-key">I</span><span class="tech-name">Cast</span><span class="tech-hint">point &amp; move to draw</span></li>
+        <li data-tech="portal-circle"><span class="tech-key">II</span><span class="tech-name">Sling Ring Portal</span><span class="tech-hint">trace a full circle in the air</span></li>
+        <li data-tech="portal-palm"><span class="tech-key">III</span><span class="tech-name">Open Portal</span><span class="tech-hint">hold palm flat &amp; still</span></li>
+        <li data-tech="whip"><span class="tech-key">IV</span><span class="tech-name">Whips of Watoomb</span><span class="tech-hint">pinch &amp; drag</span></li>
+        <li data-tech="rewind"><span class="tech-key">V</span><span class="tech-name">Eye of Agamotto</span><span class="tech-hint">make a fist &amp; hold</span></li>
+      </ol>
+    </footer>
+
+    <div id="permission-gate">
+      <span class="gate-eyebrow">SANCTUM SANCTORUM // CALIBRATION</span>
+      <h1>By the Vishanti —<br />show me your hands.</h1>
+      <p>This requires camera access and a modern browser. Everything is tracked locally in your browser; no footage is recorded or sent anywhere, except the last few seconds kept in memory for the time-reversal trick.</p>
+      <button id="start-btn">Open the Sanctum</button>
+      <p id="gate-status"></p>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils@0.3.1675466862/camera_utils.js" crossorigin="anonymous"></script>
+  <script src="app.js"></script>
+</body>
+</html>
